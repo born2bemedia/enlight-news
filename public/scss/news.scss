@@ -177,7 +177,11 @@
 
   table {
     width: 100%;
-    margin: 24px 0 0;
+    margin: 24px 0 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
     border-collapse: collapse;
     border: 1px solid #dedede;
     border-radius: 12px;
@@ -242,15 +246,45 @@
         opacity: 0.6;
       }
 
-      &:nth-child(1):before {
-        content: "Category";
+      &[data-label]:before {
+        content: attr(data-label);
       }
-      &:nth-child(2):before {
-        content: "Outlook";
-      }
-      &:nth-child(3):before {
-        content: "Potential Impact";
-      }
+    }
+  }
+}
+
+// Long-read articles (layout: "longread" in front matter) use larger
+// section headings and table text, as in the 2026+ article designs.
+.article-body--longread {
+  h2 {
+    margin-top: 32px;
+    font-size: 28px;
+    font-weight: 700;
+
+    @media (max-width: $bp-tab) {
+      margin-top: 28px;
+      font-size: 24px;
+    }
+  }
+
+  h3 {
+    font-size: 22px;
+    font-weight: 700;
+
+    @media (max-width: $bp-tab) {
+      font-size: 20px;
+    }
+  }
+
+  thead th,
+  tbody td {
+    font-size: 16px;
+  }
+
+  @media (max-width: $bp-tab) {
+    td:before {
+      font-size: 11px;
+      font-weight: 700;
     }
   }
 }

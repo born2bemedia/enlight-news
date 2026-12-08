@@ -8,6 +8,24 @@ const CONTENT_DIR = path.join(process.cwd(), "src/lib/content");
 
 marked.setOptions({ gfm: true });
 
+// Give every table cell a data-label with its column header,
+// so the stacked mobile table can show the right column name.
+function labelTableCells(html) {
+  return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+    const headers = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map(
+      (m) => m[1].replace(/<[^>]+>/g, "").replace(/"/g, "&quot;").trim()
+    );
+    return table.replace(/<tr>([\s\S]*?)<\/tr>/g, (row, cells) => {
+      let i = 0;
+      const labelled = cells.replace(/<td(\s[^>]*)?>/g, (td, attrs = "") => {
+        const label = headers[i++] || "";
+        return `<td${attrs} data-label="${label}">`;
+      });
+      return `<tr>${labelled}</tr>`;
+    });
+  });
+}
+
 function resolveLocalImage(image) {
   if (!image) return image;
   if (image.startsWith("http") || image.startsWith("/")) return image;
@@ -42,7 +60,8 @@ async function getLocalPosts() {
           excerpt: data.excerpt || "",
           date: data.date,
           format_date: data.format_date || data.date,
-          body: marked.parse(content),
+          body: labelTableCells(marked.parse(content)),
+          layout: data.layout || "",
           image: resolveLocalImage(data.image),
           seo_title: data.seo_title || data.title,
           seo_description: data.seo_description || data.excerpt || "",

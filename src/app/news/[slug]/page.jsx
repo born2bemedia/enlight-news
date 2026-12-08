@@ -71,7 +71,9 @@ async function SingleNews({ params: { slug } }) {
 
       <section className="article-main">
         <article
-          className="article-body"
+          className={`article-body${
+            post.layout === "longread" ? " article-body--longread" : ""
+          }`}
           dangerouslySetInnerHTML={{ __html: post.body }}
         />
         {trendingPosts.length > 0 && (
